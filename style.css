@@ -1,0 +1,263 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse at 80% 0%, #38245b 0%, transparent 45%),
+        #130d24;
+    color: #f5edff;
+    font-family: Arial, sans-serif;
+}
+
+.app {
+    width: 100%;
+    max-width: 500px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 24px 20px 110px;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    color: #cbb1ff;
+    font-size: 12px;
+    letter-spacing: 3px;
+    font-weight: bold;
+}
+
+.moon {
+    color: #e4d4ff;
+    font-size: 30px;
+}
+
+.welcome {
+    padding: 45px 0 30px;
+}
+
+.eyebrow {
+    color: #a88bd6;
+    font-size: 10px;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+}
+
+.welcome h1 {
+    font-size: 34px;
+    line-height: 1.2;
+    font-weight: 600;
+}
+
+.welcome h1 span {
+    color: #c7a6ff;
+}
+
+.welcome p {
+    color: #a99bbd;
+    font-size: 14px;
+    margin-top: 15px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 40px;
+}
+
+.stat-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 17px;
+    background: rgba(167, 127, 220, 0.10);
+    border: 1px solid rgba(202, 174, 255, 0.16);
+    border-radius: 18px;
+}
+
+.stat-icon {
+    color: #d3b8ff;
+    font-size: 25px;
+}
+
+.stat-card strong {
+    display: block;
+    font-size: 20px;
+}
+
+.stat-card small {
+    color: #a99bbd;
+    font-size: 11px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    font-size: 23px;
+}
+
+.sparkle {
+    color: #c7a6ff;
+    font-size: 25px;
+}
+
+.categories {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 17px;
+}
+
+.category {
+    flex-shrink: 0;
+    border: 1px solid #49345f;
+    background: #211632;
+    color: #c7b5dc;
+    border-radius: 30px;
+    padding: 10px 15px;
+    font-size: 12px;
+}
+
+.category.active {
+    background: #a77be0;
+    border-color: #a77be0;
+    color: white;
+}
+
+.wish-list {
+    display: grid;
+    gap: 13px;
+}
+
+.wish-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 14px;
+    background: linear-gradient(120deg, #281b3d, #21172f);
+    border: 1px solid rgba(198, 165, 255, 0.15);
+    border-radius: 20px;
+}
+
+.wish-picture {
+    width: 85px;
+    height: 95px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    background: linear-gradient(145deg, #493064, #302044);
+    font-size: 36px;
+}
+
+.wish-info {
+    min-width: 0;
+}
+
+.wish-category {
+    color: #b69adf;
+    font-size: 9px;
+    letter-spacing: 2px;
+}
+
+.wish-info h3 {
+    font-size: 16px;
+    margin: 7px 0;
+}
+
+.wish-info p {
+    color: #a99bbd;
+    font-size: 11px;
+    margin-bottom: 9px;
+}
+
+.wish-price {
+    color: #d7bcff;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.wish-heart {
+    position: absolute;
+    top: 13px;
+    right: 15px;
+    color: #c6a5ff;
+    font-size: 20px;
+}
+
+.add-button {
+    width: 100%;
+    margin-top: 22px;
+    padding: 17px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(100deg, #8055bd, #a77be0);
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.add-button span {
+    margin-right: 7px;
+    font-size: 18px;
+}
+
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 500px;
+    display: flex;
+    justify-content: space-around;
+    padding: 14px 10px 20px;
+    background: rgba(25, 16, 40, 0.96);
+    border-top: 1px solid #38274e;
+    backdrop-filter: blur(15px);
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    border: none;
+    background: none;
+    color: #8e7caa;
+    font-size: 10px;
+}
+
+.nav-item span {
+    font-size: 22px;
+}
+
+.nav-item.active {
+    color: #d0adff;
+}
+
+footer {
+    padding-top: 30px;
+    text-align: center;
+    color: #655579;
+    font-size: 9px;
+    letter-spacing: 2px;
+}
+
+.wish-card.hidden {
+    display: none;
+}
