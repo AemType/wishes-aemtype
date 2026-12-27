@@ -24,6 +24,168 @@
         <main>
             <section class="welcome">
                 <div class="eyebrow">YOUR LITTLE UNIVERSE</div>
+                <h1>
+                    Твои желания,
+                    <span>твоя вселенная.</span>
+                </h1>
+                <p>Сохраняй то, о чём мечтаешь ♡</p>
+            </section>
+
+            <section class="stats">
+                <div class="stat-card">
+                    <span class="stat-icon">♡</span>
+                    <div>
+                        <strong id="wish-count">0</strong>
+                        <small>желания</small>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-icon">✧</span>
+                    <div>
+                        <strong>∞</strong>
+                        <small>возможностей</small>
+                    </div>
+                </div>
+            </section>
+
+            <section class="wishes-section" id="wishes">
+                <div class="section-heading">
+                    <div>
+                        <div class="eyebrow">YOUR COLLECTION</div>
+                        <h2>Мои желания</h2>
+                    </div>
+                    <span class="sparkle">✦</span>
+                </div>
+
+                <div class="categories">
+                    <button class="category active" data-category="all">Все</button>
+                    <button class="category" data-category="Техника">Техника</button>
+                    <button class="category" data-category="Одежда">Одежда</button>
+                    <button class="category" data-category="Косметика">Косметика</button>
+                    <button class="category" data-category="Другое">Другое</button>
+                </div>
+
+                <div class="wish-list" id="wish-list">
+                    <!-- Желания будут загружаться сюда -->
+                </div>
+
+                <button class="add-button" id="add-button">
+                    <span>＋</span> Добавить желание
+                </button>
+            </section>
+
+            <section class="wish-form-section hidden" id="wish-form-section">
+                <div class="section-heading">
+                    <div>
+                        <div class="eyebrow">NEW DREAM</div>
+                        <h2>Новое желание ♡</h2>
+                    </div>
+                    <span class="sparkle">✦</span>
+                </div>
+
+                <form id="wish-form">
+
+                    <label for="wish-title">Название желания</label>
+                    <input
+                        type="text"
+                        id="wish-title"
+                        placeholder="О чём ты мечтаешь?"
+                        required
+                        maxlength="100"
+                    >
+
+                    <label for="wish-description">Описание</label>
+                    <textarea
+                        id="wish-description"
+                        placeholder="Расскажи немного о своём желании..."
+                        maxlength="500"
+                    ></textarea>
+
+                    <label for="wish-price">Цена (₽)</label>
+                    <input
+                        type="number"
+                        id="wish-price"
+                        placeholder="Например, 5000"
+                        min="0"
+                    >
+
+                    <label for="wish-link">Ссылка на товар</label>
+                    <input
+                        type="url"
+                        id="wish-link"
+                        placeholder="https://..."
+                    >
+
+                    <label for="wish-category">Категория</label>
+                    <select id="wish-category" required>
+                        <option value="Техника">Техника</option>
+                        <option value="Одежда">Одежда</option>
+                        <option value="Косметика">Косметика</option>
+                        <option value="Другое">Другое</option>
+                    </select>
+
+                    <button type="submit" class="add-button">
+                        ♡ Сохранить желание
+                    </button>
+
+                    <button type="button" id="cancel-wish" class="cancel-button">
+                        Отмена
+                    </button>
+
+                </form>
+            </section>
+        </main>
+
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-target="home">
+                <span>⌂</span>
+                Главная
+            </button>
+
+            <button class="nav-item" data-target="wishes">
+                <span>♡</span>
+                Желания
+            </button>
+
+            <button class="nav-item" data-target="profile">
+                <span>☾</span>
+                Профиль
+            </button>
+        </nav>
+
+        <footer>
+            MADE WITH ♡ WISHES AEMTYPE
+        </footer>
+
+    </div>
+</body>
+</html><!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#130d24">
+
+    <title>Wishes AemType</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+    <div class="app">
+
+        <header class="topbar">
+            <div class="logo">✧ WISHES AEMTYPE</div>
+            <div class="moon">☾</div>
+        </header>
+
+        <main>
+            <section class="welcome">
+                <div class="eyebrow">YOUR LITTLE UNIVERSE</div>
                 <h1>Твои желания,
 <span>твоя вселенная.</span></h1>
                 <p>Сохраняй то, о чём мечтаешь ♡</p>
