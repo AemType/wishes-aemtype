@@ -1,0 +1,148 @@
+import os
+
+import psycopg
+from dotenv import load_dotenv
+
+load_dotenv()
+
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL не найден в файле .env")
+
+
+def connect():
+    return psycopg.connect(DATABASE_URL)
+
+
+def create_tables():
+    with connect() as db:
+        cursor = db.cursor()
+
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS wishes (
+                id BIGSERIAL PRIMARY KEY,
+                owner_id BIGINT NOT NULL,
+                title TEXT NOT NULL,
+                description TEXT,
+                price DOUBLE PRECISION,
+                photo TEXT,
+                link TEXT,
+                category TEXT,
+                is_purchased INTEGER DEFAULT 0,
+                is_reserved INTEGER DEFAULT 0
+            )
+        """)
+
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS reservations (
+                id BIGSERIAL PRIMARY KEY,
+                wish_id BIGINT NOT NULL UNIQUE,
+                user_id BIGINT NOT NULL,
+                FOREIGN KEY (wish_id) REFERENCES wishes(id)
+            )
+        """)
+
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS budgets (
+                owner_id BIGINT PRIMARY KEY,
+                amount DOUBLE PRECISION DEFAULT 0
+            )
+        """)
+
+
+# Добавление желания
+def add_wish(owner_id, title, description, price, photo, link, category):
+    with connect() as db:
+        cursor = db.cursor()
+
+        cursor.execute("""
+            INSERT INTO wishes (
+                owner_id, title, description, price,
+                photo, link, category
+            )
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            RETURNING id
+        """, (
+            owner_id, title, description,
+            price, photo, link, category
+        ))
+
+        return cursor.fetchone()[0]
+
+
+# Краткий список для Telegram-бота
+def get_wishes(owner_id):
+    with connect() as db:
+        cursor = db.cursor()
+
+        cursor.execute("""
+            SELECT id, title, price
+            FROM wishes
+            WHERE owner_id = %s
+            ORDER BY id DESC
+        """, (owner_id,))
+
+        return cursor.fetchall()
+
+
+# Полный список для сайта
+def get_wishes_full(owner_id):
+    with connect() as db:
+        cursor = db.cursor()
+
+        cursor.execute("""
+            SELECT id, title, description, price,
+                   photo, link, category,
+                   is_purchased, is_reserved
+            FROM wishes
+            WHERE owner_id = %s
+            ORDER BY id DESC
+        """, (owner_id,))
+
+        return cursor.fetchall()
+
+
+# Получение одного желания
+def get_wish(wish_id, owner_id):
+    with connect() as db:
+        cursor = db.cursor()
+
+        cursor.execute("""
+            SELECT id, title, price
+            FROM wishes
+            WHERE id = %s AND owner_id = %s
+        """, (wish_id, owner_id))
+
+        return cursor.fetchone()
+
+
+# Удаление желания
+def delete_wish(wish_id, owner_id):
+    with connect() as db:
+        cursor = db.cursor()
+
+        cursor.execute("""
+            SELECT id FROM wishes
+            WHERE id = %s AND owner_id = %s
+        """, (wish_id, owner_id))
+
+        if cursor.fetchone() is None:
+            return False
+
+        cursor.execute("""
+            DELETE FROM reservations
+            WHERE wish_id = %s
+        """, (wish_id,))
+
+        cursor.execute("""
+            DELETE FROM wishes
+            WHERE id = %s AND owner_id = %s
+        """, (wish_id, owner_id))
+
+        return cursor.rowcount > 0
+
+
+if __name__ == "_main_":
+    create_tables()
+    print("♡ База данных Wishes AemType создана!")
