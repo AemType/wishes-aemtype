@@ -3,4 +3,4 @@ python-dotenv
 flask
 gunicorn
 psycopg[binary]
-pip install init-data-py
+init-data-py
