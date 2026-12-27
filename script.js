@@ -29,12 +29,12 @@ categoryButtons.forEach(button => {
 });
 
 document.getElementById("add-button").addEventListener("click", () => {
+    const length = tg?.initData?.length || 0;
+
     if (tg) {
-        tg.showAlert(
-            "Скоро здесь появится форма добавления желания ♡"
-        );
+        tg.showAlert("Данные Telegram: " + length);
     } else {
-        alert("Скоро здесь появится форма добавления желания ♡");
+        alert("Telegram WebApp не обнаружен");
     }
 });
 
