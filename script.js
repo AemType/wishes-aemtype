@@ -14,16 +14,22 @@ const addButton = document.getElementById("add-button");
 const cancelButton = document.getElementById("cancel-wish");
 const wishCount = document.getElementById("wish-count");
 
+const profileSection = document.getElementById("profile-section");
+const profileAvatar = document.getElementById("profile-avatar");
+const profileName = document.getElementById("profile-name");
+const profileSize = document.getElementById("profile-size");
+const profileHeight = document.getElementById("profile-height");
+const editProfileButton = document.getElementById("edit-profile-button");
+
 let selectedCategory = "all";
 let isOwner = false;
 
-// Скрываем функции владельца до проверки аккаунта
 addButton.classList.add("hidden");
 addButton.style.setProperty("display", "none", "important");
-
 wishFormSection.classList.add("hidden");
 wishFormSection.style.setProperty("display", "none", "important");
-
+profileSection.classList.add("hidden");
+editProfileButton.classList.add("hidden");
 
 function notify(message) {
     if (tg?.showAlert) {
@@ -33,8 +39,6 @@ function notify(message) {
     }
 }
 
-
-// Запросы к серверу
 async function apiRequest(path, options = {}) {
     const response = await fetch(API_URL + path, {
         ...options,
@@ -60,33 +64,26 @@ async function apiRequest(path, options = {}) {
     return data;
 }
 
-
-// Настройка интерфейса в зависимости от прав
 function updateOwnerInterface() {
     if (isOwner) {
         addButton.classList.remove("hidden");
         addButton.style.removeProperty("display");
-
-        wishFormSection.classList.add("hidden");
-        wishFormSection.style.removeProperty("display");
+        editProfileButton.classList.remove("hidden");
     } else {
         addButton.classList.add("hidden");
         addButton.style.setProperty("display", "none", "important");
-
-        wishFormSection.classList.add("hidden");
-        wishFormSection.style.setProperty("display", "none", "important");
+        editProfileButton.classList.add("hidden");
     }
+
+    wishFormSection.classList.add("hidden");
+    wishFormSection.style.removeProperty("display");
 }
 
-
-// Подсчёт желаний
 function updateCount() {
     wishCount.textContent =
         wishList.querySelectorAll(".wish-card").length;
 }
 
-
-// Фильтр категорий
 function applyFilter() {
     wishList.querySelectorAll(".wish-card").forEach(card => {
         const matches =
@@ -97,16 +94,11 @@ function applyFilter() {
     });
 }
 
-
-// Проверка ссылок
 function safeUrl(value) {
     try {
         const url = new URL(value);
 
-        if (
-            url.protocol === "https:" ||
-            url.protocol === "http:"
-        ) {
+        if (url.protocol === "https:" || url.protocol === "http:") {
             return url.href;
         }
     } catch {
@@ -116,8 +108,6 @@ function safeUrl(value) {
     return null;
 }
 
-
-// Создание карточки желания
 function createWishCard(wish) {
     const card = document.createElement("article");
     card.className = "wish-card";
@@ -131,13 +121,11 @@ function createWishCard(wish) {
 
     if (photoUrl) {
         const image = document.createElement("img");
-
         image.src = photoUrl;
         image.alt = wish.title;
         image.style.width = "100%";
         image.style.height = "100%";
         image.style.objectFit = "cover";
-
         picture.replaceChildren(image);
     }
 
@@ -146,40 +134,30 @@ function createWishCard(wish) {
 
     const categoryLabel = document.createElement("span");
     categoryLabel.className = "wish-category";
-    categoryLabel.textContent =
-        (wish.category || "").toUpperCase();
+    categoryLabel.textContent = (wish.category || "").toUpperCase();
 
     const heading = document.createElement("h3");
     heading.textContent = wish.title;
 
     const description = document.createElement("p");
-    description.textContent =
-        wish.description || "Моя новая мечта ♡";
+    description.textContent = wish.description || "Моя новая мечта ♡";
 
     const priceText = document.createElement("div");
     priceText.className = "wish-price";
-
     priceText.textContent = wish.price
         ? Number(wish.price).toLocaleString("ru-RU") + " ₽"
         : "Цена не указана";
 
-    info.append(
-        categoryLabel,
-        heading,
-        description,
-        priceText
-    );
+    info.append(categoryLabel, heading, description, priceText);
 
     const linkUrl = safeUrl(wish.link);
 
     if (linkUrl) {
         const link = document.createElement("a");
-
         link.href = linkUrl;
         link.textContent = "Открыть товар";
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-
         info.appendChild(link);
     }
 
@@ -189,18 +167,12 @@ function createWishCard(wish) {
 
     card.append(picture, info, heart);
 
-
-    // Владелец может удалять желания
     if (isOwner) {
         const deleteButton = document.createElement("button");
-
         deleteButton.className = "delete-wish";
         deleteButton.type = "button";
         deleteButton.textContent = "✕";
-        deleteButton.setAttribute(
-            "aria-label",
-            "Удалить желание"
-        );
+        deleteButton.setAttribute("aria-label", "Удалить желание");
 
         deleteButton.addEventListener("click", async () => {
             if (!confirm("Удалить это желание?")) return;
@@ -221,17 +193,12 @@ function createWishCard(wish) {
         });
 
         card.appendChild(deleteButton);
-
     } else {
-
-        // Гости могут бронировать желания
         const reserveButton = document.createElement("button");
-
         reserveButton.type = "button";
         reserveButton.className = "reserve-wish";
 
-        const reserved =
-            wish.is_reserved || wish.is_purchased;
+        const reserved = wish.is_reserved || wish.is_purchased;
 
         reserveButton.textContent = reserved
             ? "Уже забронировано"
@@ -245,14 +212,12 @@ function createWishCard(wish) {
             reserveButton.disabled = true;
 
             try {
-                await apiRequest(
-                    `/api/wishes/${wish.id}/reserve`,
-                    { method: "POST" }
-                );
+                await apiRequest(`/api/wishes/${wish.id}/reserve`, {
+                    method: "POST"
+                });
 
                 await loadWishes();
                 notify("Желание забронировано! ♡");
-
             } catch (error) {
                 notify(error.message);
                 reserveButton.disabled = false;
@@ -265,11 +230,8 @@ function createWishCard(wish) {
     return card;
 }
 
-
-// Загрузка желаний
 async function loadWishes() {
     const wishes = await apiRequest("/api/wishes");
-
     wishList.replaceChildren();
 
     wishes.forEach(wish => {
@@ -280,37 +242,104 @@ async function loadWishes() {
     applyFilter();
 }
 
+// Загрузка профиля владельца
+async function loadProfile() {
+    const profile = await apiRequest("/api/profile");
 
-// Запуск приложения и проверка прав
-async function initApp() {
-    try {
-        const me = await apiRequest("/api/me");
+    profileName.textContent =
+        profile.telegram_name || "Владелец";
 
-        isOwner = Boolean(me.is_owner);
+    profileSize.textContent =
+        profile.clothing_size || "Не указан";
 
-        updateOwnerInterface();
+    profileHeight.textContent =
+        profile.height || "Не указан";
 
-        // ВРЕМЕННАЯ ПРОВЕРКА: кто вошёл в приложение
-        notify(
-            `Сервер определил тебя как: ${isOwner ? "АДМИН" : "ГОСТЬ"}`
-        );
+    if (
+        profile.telegram_avatar &&
+        /^data:image\/(jpeg|png|webp);base64,/.test(
+            profile.telegram_avatar
+        )
+    ) {
+        if (profileAvatar.tagName === "IMG") {
+            profileAvatar.src = profile.telegram_avatar;
+            profileAvatar.alt = "Аватарка владельца";
+            profileAvatar.style.display = "block";
+            profileAvatar.style.objectFit = "cover";
+        } else {
+            const image = document.createElement("img");
+            image.src = profile.telegram_avatar;
+            image.alt = "Аватарка владельца";
+            image.style.width = "100%";
+            image.style.height = "100%";
+            image.style.objectFit = "cover";
+            image.style.borderRadius = "50%";
 
-        await loadWishes();
-
-    } catch (error) {
-        console.error("Ошибка запуска:", error);
-
-        isOwner = false;
-        updateOwnerInterface();
-
-        notify(
-            "Не удалось загрузить данные. Открой приложение через Telegram."
-        );
+            profileAvatar.replaceChildren(image);
+        }
+    } else {
+        if (profileAvatar.tagName === "IMG") {
+            profileAvatar.removeAttribute("src");
+            profileAvatar.style.display = "none";
+        } else {
+            profileAvatar.textContent = "♡";
+        }
     }
 }
 
+// Редактирование профиля
+editProfileButton.addEventListener("click", async () => {
+    if (!isOwner) return;
 
-// Кнопки категорий
+    try {
+        const profile = await apiRequest("/api/profile");
+
+        const clothingSize = prompt(
+            "Введи размер одежды:",
+            profile.clothing_size || ""
+        );
+
+        if (clothingSize === null) return;
+
+        const height = prompt(
+            "Введи рост (например, 170 см):",
+            profile.height || ""
+        );
+
+        if (height === null) return;
+
+        await apiRequest("/api/profile", {
+            method: "POST",
+            body: JSON.stringify({
+                clothing_size: clothingSize.trim(),
+                height: height.trim()
+            })
+        });
+
+        await loadProfile();
+        notify("Профиль сохранён! ♡");
+    } catch (error) {
+        notify(error.message);
+    }
+});
+
+// Запуск приложения
+async function initApp() {
+    try {
+        const me = await apiRequest("/api/me");
+        isOwner = Boolean(me.is_owner);
+        updateOwnerInterface();
+
+        await loadWishes();
+    } catch (error) {
+        console.error("Ошибка запуска:", error);
+        isOwner = false;
+        updateOwnerInterface();
+        notify("Не удалось загрузить данные. Открой приложение через Telegram.");
+    }
+}
+
+// Категории
 categoryButtons.forEach(button => {
     button.addEventListener("click", () => {
         categoryButtons.forEach(item => {
@@ -318,15 +347,12 @@ categoryButtons.forEach(button => {
         });
 
         button.classList.add("active");
-
         selectedCategory = button.dataset.category;
-
         applyFilter();
     });
 });
 
-
-// Кнопка добавления желания
+// Добавление желания
 addButton.addEventListener("click", () => {
     if (!isOwner) return;
 
@@ -339,43 +365,25 @@ addButton.addEventListener("click", () => {
     });
 });
 
-
-// Отмена добавления
 cancelButton.addEventListener("click", () => {
     wishForm.reset();
     wishFormSection.classList.add("hidden");
 });
 
-
-// Сохранение желания
 wishForm.addEventListener("submit", async event => {
     event.preventDefault();
-
     if (!isOwner) return;
 
-    const title =
-        document.getElementById("wish-title").value.trim();
-
-    const description =
-        document.getElementById("wish-description").value.trim();
-
-    const price =
-        document.getElementById("wish-price").value;
-
-    const link =
-        document.getElementById("wish-link").value.trim();
-
-    const category =
-        document.getElementById("wish-category").value;
+    const title = document.getElementById("wish-title").value.trim();
+    const description = document.getElementById("wish-description").value.trim();
+    const price = document.getElementById("wish-price").value;
+    const link = document.getElementById("wish-link").value.trim();
+    const category = document.getElementById("wish-category").value;
 
     if (!title) return;
 
-    const submitButton =
-        wishForm.querySelector('[type="submit"]');
-
-    if (submitButton) {
-        submitButton.disabled = true;
-    }
+    const submitButton = wishForm.querySelector('[type="submit"]');
+    if (submitButton) submitButton.disabled = true;
 
     try {
         await apiRequest("/api/wishes", {
@@ -392,7 +400,6 @@ wishForm.addEventListener("submit", async event => {
 
         wishForm.reset();
         wishFormSection.classList.add("hidden");
-
         await loadWishes();
 
         notify("Желание сохранено в базе данных! ♡");
@@ -400,28 +407,24 @@ wishForm.addEventListener("submit", async event => {
         document.getElementById("wishes").scrollIntoView({
             behavior: "smooth"
         });
-
     } catch (error) {
         notify(error.message);
-
     } finally {
-        if (submitButton) {
-            submitButton.disabled = false;
-        }
+        if (submitButton) submitButton.disabled = false;
     }
 });
 
-
 // Нижняя навигация
 document.querySelectorAll(".nav-item").forEach(button => {
-    button.addEventListener("click", () => {
+    button.addEventListener("click", async () => {
         document.querySelectorAll(".nav-item").forEach(item => {
             item.classList.remove("active");
         });
 
         button.classList.add("active");
-
         const target = button.dataset.target;
+
+        profileSection.classList.add("hidden");
 
         if (target === "wishes") {
             document.getElementById("wishes").scrollIntoView({
@@ -437,11 +440,20 @@ document.querySelectorAll(".nav-item").forEach(button => {
         }
 
         if (target === "profile") {
-            notify("Раздел профиля скоро появится ♡");
+            profileSection.classList.remove("hidden");
+
+            profileSection.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+            try {
+                await loadProfile();
+            } catch (error) {
+                notify(error.message);
+            }
         }
     });
 });
 
-
-// Запуск
 initApp();
