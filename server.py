@@ -2,7 +2,7 @@ import os
 import math
 import json
 import base64
-from urllib.request import urlopen
+from urllib.request import urlopen, Request
 
 from flask import Flask, jsonify, request
 from dotenv import load_dotenv
@@ -11,6 +11,7 @@ from init_data_py import validate_by_hash, errors
 from database import (
     create_tables,
     get_wishes_full,
+    get_wish,
     add_wish,
     delete_wish,
     reserve_wish,
@@ -35,6 +36,40 @@ app.config["MAX_CONTENT_LENGTH"] = 3 * 1024 * 1024
 ALLOWED_ORIGIN = "https://aemtype.github.io"
 
 create_tables()
+def notify_owner(title, price):
+    price_text = (
+        f"{price:,.0f} ₽".replace(",", " ")
+        if price is not None
+        else "Не указана"
+    )
+
+    message = (
+        "♡ Новое бронирование!\n\n"
+        f"🎁 Товар: {title}\n"
+        f"💰 Цена: {price_text}\n\n"
+        "Твоё желание забронировано!"
+    )
+
+    try:
+        url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
+
+        payload = json.dumps({
+            "chat_id": OWNER_ID,
+            "text": message
+        }).encode("utf-8")
+
+        req = Request(
+            url,
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST"
+        )
+
+        with urlopen(req, timeout=5) as response:
+            response.read()
+
+    except Exception:
+        pass
 
 
 @app.after_request
@@ -364,6 +399,7 @@ def api_delete_wish(wish_id):
     "/api/wishes/<int:wish_id>/reserve",
     methods=["POST", "OPTIONS"]
 )
+
 def api_reserve_wish(wish_id):
     if request.method == "OPTIONS":
         return "", 204
@@ -385,11 +421,15 @@ def api_reserve_wish(wish_id):
             "error": "Желание не найдено или уже недоступно"
         }), 409
 
+    wish = get_wish(wish_id, OWNER_ID)
+
+    if wish:
+        notify_owner(wish[1], wish[2])
+
     return jsonify({
         "success": True,
         "message": "Желание забронировано!"
     }), 201
-
 
 # Отмена бронирования
 @app.route(
