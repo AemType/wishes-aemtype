@@ -17,7 +17,7 @@ const wishCount = document.getElementById("wish-count");
 let selectedCategory = "all";
 let isOwner = false;
 
-// Скрываем форму и кнопку до проверки прав пользователя
+// Скрываем функции владельца до проверки аккаунта
 addButton.classList.add("hidden");
 addButton.style.setProperty("display", "none", "important");
 
@@ -34,6 +34,7 @@ function notify(message) {
 }
 
 
+// Запросы к серверу
 async function apiRequest(path, options = {}) {
     const response = await fetch(API_URL + path, {
         ...options,
@@ -44,7 +45,13 @@ async function apiRequest(path, options = {}) {
         }
     });
 
-    const data = await response.json();
+    let data;
+
+    try {
+        data = await response.json();
+    } catch {
+        throw new Error("Сервер вернул некорректный ответ");
+    }
 
     if (!response.ok) {
         throw new Error(data.error || "Ошибка сервера");
@@ -54,7 +61,7 @@ async function apiRequest(path, options = {}) {
 }
 
 
-// Показываем или скрываем интерфейс владельца
+// Настройка интерфейса в зависимости от прав
 function updateOwnerInterface() {
     if (isOwner) {
         addButton.classList.remove("hidden");
@@ -72,12 +79,14 @@ function updateOwnerInterface() {
 }
 
 
+// Подсчёт желаний
 function updateCount() {
     wishCount.textContent =
         wishList.querySelectorAll(".wish-card").length;
 }
 
 
+// Фильтр категорий
 function applyFilter() {
     wishList.querySelectorAll(".wish-card").forEach(card => {
         const matches =
@@ -89,6 +98,7 @@ function applyFilter() {
 }
 
 
+// Проверка ссылок
 function safeUrl(value) {
     try {
         const url = new URL(value);
@@ -180,7 +190,7 @@ function createWishCard(wish) {
     card.append(picture, info, heart);
 
 
-    // Владелец видит кнопку удаления
+    // Владелец может удалять желания
     if (isOwner) {
         const deleteButton = document.createElement("button");
 
@@ -193,9 +203,7 @@ function createWishCard(wish) {
         );
 
         deleteButton.addEventListener("click", async () => {
-            if (!confirm("Удалить это желание?")) {
-                return;
-            }
+            if (!confirm("Удалить это желание?")) return;
 
             deleteButton.disabled = true;
 
@@ -216,7 +224,7 @@ function createWishCard(wish) {
 
     } else {
 
-        // Остальные пользователи видят кнопку бронирования
+        // Гости могут бронировать желания
         const reserveButton = document.createElement("button");
 
         reserveButton.type = "button";
@@ -232,18 +240,14 @@ function createWishCard(wish) {
         reserveButton.disabled = Boolean(reserved);
 
         reserveButton.addEventListener("click", async () => {
-            if (!confirm("Забронировать это желание?")) {
-                return;
-            }
+            if (!confirm("Забронировать это желание?")) return;
 
             reserveButton.disabled = true;
 
             try {
                 await apiRequest(
                     `/api/wishes/${wish.id}/reserve`,
-                    {
-                        method: "POST"
-                    }
+                    { method: "POST" }
                 );
 
                 await loadWishes();
@@ -277,7 +281,7 @@ async function loadWishes() {
 }
 
 
-// Инициализация приложения
+// Запуск приложения и проверка прав
 async function initApp() {
     try {
         const me = await apiRequest("/api/me");
@@ -286,12 +290,16 @@ async function initApp() {
 
         updateOwnerInterface();
 
+        // ВРЕМЕННАЯ ПРОВЕРКА: кто вошёл в приложение
+        notify(
+            `Сервер определил тебя как: ${isOwner ? "АДМИН" : "ГОСТЬ"}`
+        );
+
         await loadWishes();
 
     } catch (error) {
-        console.error(error);
+        console.error("Ошибка запуска:", error);
 
-        // При ошибке авторизации скрываем функции владельца
         isOwner = false;
         updateOwnerInterface();
 
@@ -302,7 +310,7 @@ async function initApp() {
 }
 
 
-// Фильтрация по категориям
+// Кнопки категорий
 categoryButtons.forEach(button => {
     button.addEventListener("click", () => {
         categoryButtons.forEach(item => {
@@ -318,11 +326,9 @@ categoryButtons.forEach(button => {
 });
 
 
-// Открытие формы добавления
+// Кнопка добавления желания
 addButton.addEventListener("click", () => {
-    if (!isOwner) {
-        return;
-    }
+    if (!isOwner) return;
 
     wishFormSection.style.removeProperty("display");
     wishFormSection.classList.remove("hidden");
@@ -334,21 +340,18 @@ addButton.addEventListener("click", () => {
 });
 
 
-// Закрытие формы
+// Отмена добавления
 cancelButton.addEventListener("click", () => {
     wishForm.reset();
-
     wishFormSection.classList.add("hidden");
 });
 
 
-// Добавление желания
+// Сохранение желания
 wishForm.addEventListener("submit", async event => {
     event.preventDefault();
 
-    if (!isOwner) {
-        return;
-    }
+    if (!isOwner) return;
 
     const title =
         document.getElementById("wish-title").value.trim();
@@ -365,9 +368,7 @@ wishForm.addEventListener("submit", async event => {
     const category =
         document.getElementById("wish-category").value;
 
-    if (!title) {
-        return;
-    }
+    if (!title) return;
 
     const submitButton =
         wishForm.querySelector('[type="submit"]');
@@ -379,7 +380,6 @@ wishForm.addEventListener("submit", async event => {
     try {
         await apiRequest("/api/wishes", {
             method: "POST",
-
             body: JSON.stringify({
                 title,
                 description,
@@ -391,7 +391,6 @@ wishForm.addEventListener("submit", async event => {
         });
 
         wishForm.reset();
-
         wishFormSection.classList.add("hidden");
 
         await loadWishes();
@@ -444,5 +443,5 @@ document.querySelectorAll(".nav-item").forEach(button => {
 });
 
 
-// Запуск приложения
+// Запуск
 initApp();
