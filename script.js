@@ -17,8 +17,13 @@ const wishCount = document.getElementById("wish-count");
 let selectedCategory = "all";
 let isOwner = false;
 
+// Скрываем форму и кнопку до проверки прав пользователя
 addButton.classList.add("hidden");
+addButton.style.setProperty("display", "none", "important");
+
 wishFormSection.classList.add("hidden");
+wishFormSection.style.setProperty("display", "none", "important");
+
 
 function notify(message) {
     if (tg?.showAlert) {
@@ -27,6 +32,7 @@ function notify(message) {
         alert(message);
     }
 }
+
 
 async function apiRequest(path, options = {}) {
     const response = await fetch(API_URL + path, {
@@ -47,10 +53,30 @@ async function apiRequest(path, options = {}) {
     return data;
 }
 
+
+// Показываем или скрываем интерфейс владельца
+function updateOwnerInterface() {
+    if (isOwner) {
+        addButton.classList.remove("hidden");
+        addButton.style.removeProperty("display");
+
+        wishFormSection.classList.add("hidden");
+        wishFormSection.style.removeProperty("display");
+    } else {
+        addButton.classList.add("hidden");
+        addButton.style.setProperty("display", "none", "important");
+
+        wishFormSection.classList.add("hidden");
+        wishFormSection.style.setProperty("display", "none", "important");
+    }
+}
+
+
 function updateCount() {
     wishCount.textContent =
         wishList.querySelectorAll(".wish-card").length;
 }
+
 
 function applyFilter() {
     wishList.querySelectorAll(".wish-card").forEach(card => {
@@ -62,11 +88,15 @@ function applyFilter() {
     });
 }
 
+
 function safeUrl(value) {
     try {
         const url = new URL(value);
 
-        if (url.protocol === "https:" || url.protocol === "http:") {
+        if (
+            url.protocol === "https:" ||
+            url.protocol === "http:"
+        ) {
             return url.href;
         }
     } catch {
@@ -76,10 +106,12 @@ function safeUrl(value) {
     return null;
 }
 
+
+// Создание карточки желания
 function createWishCard(wish) {
     const card = document.createElement("article");
     card.className = "wish-card";
-    card.dataset.category = wish.category;
+    card.dataset.category = wish.category || "";
 
     const picture = document.createElement("div");
     picture.className = "wish-picture";
@@ -89,6 +121,7 @@ function createWishCard(wish) {
 
     if (photoUrl) {
         const image = document.createElement("img");
+
         image.src = photoUrl;
         image.alt = wish.title;
         image.style.width = "100%";
@@ -103,30 +136,40 @@ function createWishCard(wish) {
 
     const categoryLabel = document.createElement("span");
     categoryLabel.className = "wish-category";
-    categoryLabel.textContent = (wish.category || "").toUpperCase();
+    categoryLabel.textContent =
+        (wish.category || "").toUpperCase();
 
     const heading = document.createElement("h3");
     heading.textContent = wish.title;
 
     const description = document.createElement("p");
-    description.textContent = wish.description || "Моя новая мечта ♡";
+    description.textContent =
+        wish.description || "Моя новая мечта ♡";
 
     const priceText = document.createElement("div");
     priceText.className = "wish-price";
+
     priceText.textContent = wish.price
         ? Number(wish.price).toLocaleString("ru-RU") + " ₽"
         : "Цена не указана";
 
-    info.append(categoryLabel, heading, description, priceText);
+    info.append(
+        categoryLabel,
+        heading,
+        description,
+        priceText
+    );
 
     const linkUrl = safeUrl(wish.link);
 
     if (linkUrl) {
         const link = document.createElement("a");
+
         link.href = linkUrl;
         link.textContent = "Открыть товар";
         link.target = "_blank";
         link.rel = "noopener noreferrer";
+
         info.appendChild(link);
     }
 
@@ -136,15 +179,23 @@ function createWishCard(wish) {
 
     card.append(picture, info, heart);
 
+
+    // Владелец видит кнопку удаления
     if (isOwner) {
         const deleteButton = document.createElement("button");
+
         deleteButton.className = "delete-wish";
         deleteButton.type = "button";
         deleteButton.textContent = "✕";
-        deleteButton.setAttribute("aria-label", "Удалить желание");
+        deleteButton.setAttribute(
+            "aria-label",
+            "Удалить желание"
+        );
 
         deleteButton.addEventListener("click", async () => {
-            if (!confirm("Удалить это желание?")) return;
+            if (!confirm("Удалить это желание?")) {
+                return;
+            }
 
             deleteButton.disabled = true;
 
@@ -162,12 +213,17 @@ function createWishCard(wish) {
         });
 
         card.appendChild(deleteButton);
+
     } else {
+
+        // Остальные пользователи видят кнопку бронирования
         const reserveButton = document.createElement("button");
+
         reserveButton.type = "button";
         reserveButton.className = "reserve-wish";
 
-        const reserved = wish.is_reserved || wish.is_purchased;
+        const reserved =
+            wish.is_reserved || wish.is_purchased;
 
         reserveButton.textContent = reserved
             ? "Уже забронировано"
@@ -176,17 +232,23 @@ function createWishCard(wish) {
         reserveButton.disabled = Boolean(reserved);
 
         reserveButton.addEventListener("click", async () => {
-            if (!confirm("Забронировать это желание?")) return;
+            if (!confirm("Забронировать это желание?")) {
+                return;
+            }
 
             reserveButton.disabled = true;
 
             try {
-                await apiRequest(`/api/wishes/${wish.id}/reserve`, {
-                    method: "POST"
-                });
+                await apiRequest(
+                    `/api/wishes/${wish.id}/reserve`,
+                    {
+                        method: "POST"
+                    }
+                );
 
                 await loadWishes();
                 notify("Желание забронировано! ♡");
+
             } catch (error) {
                 notify(error.message);
                 reserveButton.disabled = false;
@@ -199,6 +261,8 @@ function createWishCard(wish) {
     return card;
 }
 
+
+// Загрузка желаний
 async function loadWishes() {
     const wishes = await apiRequest("/api/wishes");
 
@@ -212,20 +276,33 @@ async function loadWishes() {
     applyFilter();
 }
 
+
+// Инициализация приложения
 async function initApp() {
     try {
         const me = await apiRequest("/api/me");
 
         isOwner = Boolean(me.is_owner);
-        addButton.classList.toggle("hidden", !isOwner);
+
+        updateOwnerInterface();
 
         await loadWishes();
+
     } catch (error) {
         console.error(error);
-        notify("Не удалось загрузить данные. Открой приложение через Telegram.");
+
+        // При ошибке авторизации скрываем функции владельца
+        isOwner = false;
+        updateOwnerInterface();
+
+        notify(
+            "Не удалось загрузить данные. Открой приложение через Telegram."
+        );
     }
 }
 
+
+// Фильтрация по категориям
 categoryButtons.forEach(button => {
     button.addEventListener("click", () => {
         categoryButtons.forEach(item => {
@@ -233,15 +310,21 @@ categoryButtons.forEach(button => {
         });
 
         button.classList.add("active");
+
         selectedCategory = button.dataset.category;
 
         applyFilter();
     });
 });
 
-addButton.addEventListener("click", () => {
-    if (!isOwner) return;
 
+// Открытие формы добавления
+addButton.addEventListener("click", () => {
+    if (!isOwner) {
+        return;
+    }
+
+    wishFormSection.style.removeProperty("display");
     wishFormSection.classList.remove("hidden");
 
     wishFormSection.scrollIntoView({
@@ -250,33 +333,53 @@ addButton.addEventListener("click", () => {
     });
 });
 
+
+// Закрытие формы
 cancelButton.addEventListener("click", () => {
     wishForm.reset();
+
     wishFormSection.classList.add("hidden");
 });
 
+
+// Добавление желания
 wishForm.addEventListener("submit", async event => {
     event.preventDefault();
 
-   
+    if (!isOwner) {
+        return;
+    }
 
-    if (!isOwner) return;
+    const title =
+        document.getElementById("wish-title").value.trim();
 
-    const title = document.getElementById("wish-title").value.trim();
-    const description = document.getElementById("wish-description").value.trim();
-    const price = document.getElementById("wish-price").value;
-    const link = document.getElementById("wish-link").value.trim();
-    const category = document.getElementById("wish-category").value;
+    const description =
+        document.getElementById("wish-description").value.trim();
 
-    if (!title) return;
+    const price =
+        document.getElementById("wish-price").value;
 
-    const submitButton = wishForm.querySelector('[type="submit"]');
+    const link =
+        document.getElementById("wish-link").value.trim();
 
-    if (submitButton) submitButton.disabled = true;
+    const category =
+        document.getElementById("wish-category").value;
+
+    if (!title) {
+        return;
+    }
+
+    const submitButton =
+        wishForm.querySelector('[type="submit"]');
+
+    if (submitButton) {
+        submitButton.disabled = true;
+    }
 
     try {
         await apiRequest("/api/wishes", {
             method: "POST",
+
             body: JSON.stringify({
                 title,
                 description,
@@ -288,6 +391,7 @@ wishForm.addEventListener("submit", async event => {
         });
 
         wishForm.reset();
+
         wishFormSection.classList.add("hidden");
 
         await loadWishes();
@@ -297,13 +401,19 @@ wishForm.addEventListener("submit", async event => {
         document.getElementById("wishes").scrollIntoView({
             behavior: "smooth"
         });
+
     } catch (error) {
         notify(error.message);
+
     } finally {
-        if (submitButton) submitButton.disabled = false;
+        if (submitButton) {
+            submitButton.disabled = false;
+        }
     }
 });
 
+
+// Нижняя навигация
 document.querySelectorAll(".nav-item").forEach(button => {
     button.addEventListener("click", () => {
         document.querySelectorAll(".nav-item").forEach(item => {
@@ -333,4 +443,6 @@ document.querySelectorAll(".nav-item").forEach(button => {
     });
 });
 
+
+// Запуск приложения
 initApp();
