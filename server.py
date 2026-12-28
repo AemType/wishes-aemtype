@@ -92,17 +92,20 @@ def api_me():
     user_id = get_authorized_user()
 
     if user_id is None:
-        return jsonify({"error": "Telegram authorization required"}), 401
+        return jsonify({
+            "error": "Telegram authorization required"
+        }), 401
 
     response = jsonify({
         "is_owner": user_id == OWNER_ID
     })
 
     response.headers["Cache-Control"] = "no-store"
+
     return response
 
 
-# Получение списка желаний владельца
+# Получение списка желаний
 @app.route("/api/wishes", methods=["GET", "OPTIONS"])
 def api_get_wishes():
     if request.method == "OPTIONS":
@@ -111,7 +114,9 @@ def api_get_wishes():
     user_id = get_authorized_user()
 
     if user_id is None:
-        return jsonify({"error": "Telegram authorization required"}), 401
+        return jsonify({
+            "error": "Telegram authorization required"
+        }), 401
 
     items = get_wishes_full(OWNER_ID)
 
@@ -145,7 +150,9 @@ def api_add_wish():
     user_id = get_authorized_user()
 
     if user_id is None:
-        return jsonify({"error": "Telegram authorization required"}), 401
+        return jsonify({
+            "error": "Telegram authorization required"
+        }), 401
 
     if user_id != OWNER_ID:
         return jsonify({"error": "Нет доступа"}), 403
@@ -184,18 +191,28 @@ def api_add_wish():
             return jsonify({"error": "Некорректная цена"}), 400
 
     if link:
-        if not isinstance(link, str) or not link.startswith(("https://", "http://")):
+        if not isinstance(link, str) or not link.startswith(
+            ("https://", "http://")
+        ):
             return jsonify({"error": "Некорректная ссылка"}), 400
+
+    # Пустая фотография разрешена
+    if photo == "":
+        photo = None
 
     if photo is not None:
         if not isinstance(photo, str):
             return jsonify({"error": "Некорректная фотография"}), 400
 
         if not photo.startswith("data:image/"):
-            return jsonify({"error": "Фотография должна быть изображением"}), 400
+            return jsonify({
+                "error": "Фотография должна быть изображением"
+            }), 400
 
         if len(photo) > 2500000:
-            return jsonify({"error": "Фотография слишком большая"}), 400
+            return jsonify({
+                "error": "Фотография слишком большая"
+            }), 400
 
     if category is not None and not isinstance(category, str):
         return jsonify({"error": "Некорректная категория"}), 400
@@ -218,7 +235,10 @@ def api_add_wish():
 
 
 # Удаление желания
-@app.route("/api/wishes/<int:wish_id>", methods=["DELETE", "OPTIONS"])
+@app.route(
+    "/api/wishes/<int:wish_id>",
+    methods=["DELETE", "OPTIONS"]
+)
 def api_delete_wish(wish_id):
     if request.method == "OPTIONS":
         return "", 204
@@ -226,7 +246,9 @@ def api_delete_wish(wish_id):
     user_id = get_authorized_user()
 
     if user_id is None:
-        return jsonify({"error": "Telegram authorization required"}), 401
+        return jsonify({
+            "error": "Telegram authorization required"
+        }), 401
 
     if user_id != OWNER_ID:
         return jsonify({"error": "Нет доступа"}), 403
@@ -234,7 +256,9 @@ def api_delete_wish(wish_id):
     deleted = delete_wish(wish_id, OWNER_ID)
 
     if not deleted:
-        return jsonify({"error": "Желание не найдено"}), 404
+        return jsonify({
+            "error": "Желание не найдено"
+        }), 404
 
     return jsonify({
         "success": True,
@@ -243,7 +267,10 @@ def api_delete_wish(wish_id):
 
 
 # Бронирование желания гостем
-@app.route("/api/wishes/<int:wish_id>/reserve", methods=["POST", "OPTIONS"])
+@app.route(
+    "/api/wishes/<int:wish_id>/reserve",
+    methods=["POST", "OPTIONS"]
+)
 def api_reserve_wish(wish_id):
     if request.method == "OPTIONS":
         return "", 204
@@ -251,10 +278,14 @@ def api_reserve_wish(wish_id):
     user_id = get_authorized_user()
 
     if user_id is None:
-        return jsonify({"error": "Telegram authorization required"}), 401
+        return jsonify({
+            "error": "Telegram authorization required"
+        }), 401
 
     if user_id == OWNER_ID:
-        return jsonify({"error": "Нельзя бронировать своё желание"}), 403
+        return jsonify({
+            "error": "Нельзя бронировать своё желание"
+        }), 403
 
     if not reserve_wish(wish_id, OWNER_ID, user_id):
         return jsonify({
@@ -269,7 +300,9 @@ def api_reserve_wish(wish_id):
 
 @app.errorhandler(413)
 def file_too_large(error):
-    return jsonify({"error": "Запрос слишком большой"}), 413
+    return jsonify({
+        "error": "Запрос слишком большой"
+    }), 413
 
 
 if __name__ == "__main__":
