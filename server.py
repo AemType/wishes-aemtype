@@ -1,3 +1,4 @@
+
 import os
 import math
 
@@ -10,7 +11,8 @@ from database import (
     get_wishes_full,
     add_wish,
     delete_wish,
-    reserve_wish
+    reserve_wish,
+    cancel_reservation
 )
 
 load_dotenv()
@@ -118,7 +120,7 @@ def api_get_wishes():
             "error": "Telegram authorization required"
         }), 401
 
-    items = get_wishes_full(OWNER_ID)
+    items = get_wishes_full(OWNER_ID, user_id)
 
     result = [
         {
@@ -130,7 +132,8 @@ def api_get_wishes():
             "link": item[5],
             "category": item[6],
             "is_purchased": bool(item[7]),
-            "is_reserved": bool(item[8])
+            "is_reserved": bool(item[8]),
+            "is_reserved_by_me": bool(item[9])
         }
         for item in items
     ]
@@ -196,7 +199,6 @@ def api_add_wish():
         ):
             return jsonify({"error": "Некорректная ссылка"}), 400
 
-    # Пустая фотография разрешена
     if photo == "":
         photo = None
 
@@ -296,6 +298,44 @@ def api_reserve_wish(wish_id):
         "success": True,
         "message": "Желание забронировано!"
     }), 201
+
+
+# Отмена бронирования
+@app.route(
+    "/api/wishes/<int:wish_id>/cancel",
+    methods=["POST", "OPTIONS"]
+)
+def api_cancel_reservation(wish_id):
+    if request.method == "OPTIONS":
+        return "", 204
+
+    user_id = get_authorized_user()
+
+    if user_id is None:
+        return jsonify({
+            "error": "Telegram authorization required"
+        }), 401
+
+    if user_id == OWNER_ID:
+        return jsonify({
+            "error": "Администратор не может отменять бронирование гостя"
+        }), 403
+
+    cancelled = cancel_reservation(
+        wish_id,
+        OWNER_ID,
+        user_id
+    )
+
+    if not cancelled:
+        return jsonify({
+            "error": "Вы не бронировали это желание"
+        }), 409
+
+    return jsonify({
+        "success": True,
+        "message": "Бронирование отменено!"
+    })
 
 
 @app.errorhandler(413)
