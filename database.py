@@ -142,7 +142,33 @@ def delete_wish(wish_id, owner_id):
 
         return cursor.rowcount > 0
 
+# Бронирование желания гостем
+def reserve_wish(wish_id, owner_id, user_id):
+    if user_id == owner_id:
+        return False
 
-if __name__ == "_main_":
+    with connect() as db:
+        cursor = db.cursor()
+
+        cursor.execute("""
+            UPDATE wishes
+            SET is_reserved = 1
+            WHERE id = %s
+              AND owner_id = %s
+              AND COALESCE(is_reserved, 0) = 0
+              AND COALESCE(is_purchased, 0) = 0
+            RETURNING id
+        """, (wish_id, owner_id))
+
+        if cursor.fetchone() is None:
+            return False
+
+        cursor.execute("""
+            INSERT INTO reservations (wish_id, user_id)
+            VALUES (%s, %s)
+        """, (wish_id, user_id))
+
+        return True
+if __name__ == "__main__":
     create_tables()
     print("♡ База данных Wishes AemType создана!")
