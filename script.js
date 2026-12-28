@@ -258,8 +258,7 @@ cancelButton.addEventListener("click", () => {
 wishForm.addEventListener("submit", async event => {
     event.preventDefault();
 
-    // Тестовое окно для проверки кнопки
-    alert("Форма работает!");
+   
 
     if (!isOwner) return;
 
