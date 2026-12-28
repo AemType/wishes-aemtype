@@ -261,6 +261,199 @@ footer {
 .wish-card.hidden {
     display: none;
 }
+/* Форма добавления желания */
+
+.wish-form-section {
+    margin-top: 30px;
+    padding: 22px;
+    background: linear-gradient(145deg, #211735, #171025);
+    border: 1px solid rgba(190, 155, 255, 0.25);
+    border-radius: 22px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+.wish-form-section.hidden {
+    display: none;
+}
+
+#wish-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#wish-form label {
+    color: #d9c6ff;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+#wish-form input,
+#wish-form textarea,
+#wish-form select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px;
+    border-radius: 13px;
+    border: 1px solid rgba(190, 155, 255, 0.25);
+    background: #100b1b;
+    color: #ffffff;
+    font: inherit;
+    outline: none;
+}
+
+#wish-form input:focus,
+#wish-form textarea:focus,
+#wish-form select:focus {
+    border-color: #b99aff;
+    box-shadow: 0 0 12px rgba(185, 154, 255, 0.15);
+}
+
+#wish-form textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+#wish-form input::placeholder,
+#wish-form textarea::placeholder {
+    color: #897a9f;
+}
+
+.cancel-button {
+    padding: 13px;
+    border: 1px solid rgba(190, 155, 255, 0.25);
+    border-radius: 13px;
+    background: transparent;
+    color: #d9c6ff;
+    font: inherit;
+    cursor: pointer;
+}
+.delete-wish {
+    margin-left: auto;
+    align-self: flex-start;
+    border: none;
+    background: rgba(190, 155, 255, 0.12);
+    color: #d9c6ff;
+    border-radius: 10px;
+    padding: 8px 11px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.delete-wish:active {
+    background: rgba(190, 155, 255, 0.3);
+}
 .hidden {
     display: none !important;
+}
+/* =========================
+   ПРОФИЛЬ ВЛАДЕЛЬЦА
+========================= */
+
+.profile-section {
+    position: relative;
+    overflow: hidden;
+    margin: 0 0 25px;
+    padding: 25px 20px;
+    border-radius: 25px;
+
+    background:
+        radial-gradient(
+            circle at 50% 0%,
+            rgba(175, 125, 255, 0.22),
+            transparent 65%
+        ),
+        linear-gradient(145deg, #2b1d42, #1b122b);
+
+    border: 1px solid rgba(198, 165, 255, 0.25);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+
+    text-align: center;
+}
+
+.profile-avatar {
+    width: 95px;
+    height: 95px;
+    margin: 0 auto 15px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 50%;
+    overflow: hidden;
+
+    background: linear-gradient(145deg, #62438b, #302044);
+    border: 3px solid #c7a6ff;
+
+    box-shadow:
+        0 0 15px rgba(167, 123, 224, 0.4),
+        0 0 35px rgba(167, 123, 224, 0.2);
+
+    font-size: 38px;
+}
+
+.profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.profile-name {
+    color: #f5edff;
+    font-size: 23px;
+    font-weight: bold;
+    margin-bottom: 16px;
+}
+
+.profile-info {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.profile-info > div {
+    flex: 1;
+    padding: 12px 8px;
+
+    background: rgba(190, 155, 255, 0.08);
+    border: 1px solid rgba(190, 155, 255, 0.16);
+    border-radius: 15px;
+}
+
+#profile-size,
+#profile-height {
+    color: #d7bcff;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+#edit-profile-button {
+    margin-top: 18px;
+    padding: 11px 20px;
+
+    border: 1px solid rgba(190, 155, 255, 0.3);
+    border-radius: 13px;
+
+    background: rgba(167, 123, 224, 0.15);
+    color: #e4d4ff;
+
+    font-size: 13px;
+    cursor: pointer;
+}
+
+#edit-profile-button:hover {
+    background: rgba(167, 123, 224, 0.3);
+}
+
+button {
+    cursor: pointer;
+}
+
+.wish-picture img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 15px;
 }
