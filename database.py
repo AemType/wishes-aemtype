@@ -1,4 +1,3 @@
-
 import os
 
 import psycopg
@@ -88,27 +87,18 @@ def get_wishes(owner_id):
 
 
 # Полный список для сайта
-def get_wishes_full(owner_id, user_id=None):
+def get_wishes_full(owner_id):
     with connect() as db:
         cursor = db.cursor()
 
         cursor.execute("""
-            SELECT
-                w.id,
-                w.title,
-                w.description,
-                w.price,
-                w.photo,
-                w.link,
-                w.category,
-                w.is_purchased,
-                w.is_reserved,
-                COALESCE(r.user_id = %s, FALSE) AS is_reserved_by_me
-            FROM wishes w
-            LEFT JOIN reservations r ON r.wish_id = w.id
-            WHERE w.owner_id = %s
-            ORDER BY w.id DESC
-        """, (user_id, owner_id))
+            SELECT id, title, description, price,
+                   photo, link, category,
+                   is_purchased, is_reserved
+            FROM wishes
+            WHERE owner_id = %s
+            ORDER BY id DESC
+        """, (owner_id,))
 
         return cursor.fetchall()
 
@@ -152,7 +142,6 @@ def delete_wish(wish_id, owner_id):
 
         return cursor.rowcount > 0
 
-
 # Бронирование желания гостем
 def reserve_wish(wish_id, owner_id, user_id):
     if user_id == owner_id:
@@ -180,38 +169,6 @@ def reserve_wish(wish_id, owner_id, user_id):
         """, (wish_id, user_id))
 
         return True
-
-
-# Отмена бронирования только его владельцем
-def cancel_reservation(wish_id, owner_id, user_id):
-    if user_id == owner_id:
-        return False
-
-    with connect() as db:
-        cursor = db.cursor()
-
-        cursor.execute("""
-            DELETE FROM reservations AS r
-            USING wishes AS w
-            WHERE r.wish_id = w.id
-              AND r.wish_id = %s
-              AND r.user_id = %s
-              AND w.owner_id = %s
-            RETURNING r.wish_id
-        """, (wish_id, user_id, owner_id))
-
-        if cursor.fetchone() is None:
-            return False
-
-        cursor.execute("""
-            UPDATE wishes
-            SET is_reserved = 0
-            WHERE id = %s AND owner_id = %s
-        """, (wish_id, owner_id))
-
-        return cursor.rowcount > 0
-
-
 if __name__ == "__main__":
     create_tables()
     print("♡ База данных Wishes AemType создана!")
